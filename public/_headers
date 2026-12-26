@@ -4,5 +4,5 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(self)
 
-/feeds/*.ics
+/feeds/*
   Content-Type: text/calendar; charset=utf-8
