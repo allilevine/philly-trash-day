@@ -65,20 +65,11 @@ export function getActualPickupDate(scheduledDate, holidays, overrides) {
   let shift = 0;
   for (const holiday of holidays) {
     const hDow = isoDow(holiday);
-    // Count Mon–Fri holidays (dow 0–4) in same week that fall strictly before scheduledDate.
-    // Holidays ON the pickup day are handled by the cascade below, not counted here, because
-    // counting them would over-shift when another holiday already pushes the pickup onto a
-    // second holiday (e.g. Christmas Eve + Christmas both in one week).
-    if (isoWeekKey(holiday) === week && hDow <= 4 && hDow < scheduledDow) {
+    // Count Mon–Fri holidays (dow 0–4) in same week, on or before scheduledDate
+    if (isoWeekKey(holiday) === week && hDow <= 4 && hDow <= scheduledDow) {
       shift++;
     }
   }
 
-  let actual = shiftDate(scheduledDate, shift);
-  // Cascade: if the shifted date itself falls on a holiday (Mon–Fri), keep shifting.
-  for (let i = 0; i < 7; i++) {
-    if (holidays.includes(actual)) actual = shiftDate(actual, 1);
-    else break;
-  }
-  return actual;
+  return shift === 0 ? scheduledDate : shiftDate(scheduledDate, shift);
 }
